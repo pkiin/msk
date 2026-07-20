@@ -26,10 +26,15 @@ Reddit r/vibecoding 서브레딧 게시물을 **인증 없이** 수집하고, **
 모든 LLM 호출은 LangChain을 거치며, 다단계 분석은 LangGraph 상태 그래프로 실행:
 `chunk → analyze_chunks(주제·페인포인트·감성 추출) → synthesize(종합)`.
 
-프로바이더는 `--provider`로 선택:
+프로바이더는 플래그로 선택하며, 둘은 동시에 쓸 수 없다:
 
-- `--provider anthropic` (기본) — 사용할 때 `.env`에 `ANTHROPIC_API_KEY`
-- `--provider openai` — 사용할 때 `.env`에 `OPENAI_API_KEY`
+| 플래그 | 프로바이더 | 필요한 `.env` 키 |
+|--------|-----------|-----------------|
+| `--gpt` / `-gpt` (기본) | OpenAI | `OPENAI_API_KEY` |
+| `--claude` / `-claude` | Anthropic | `ANTHROPIC_API_KEY` |
+
+`--provider openai|anthropic` 형태도 동일하게 동작한다.
+선택한 프로바이더의 키가 없으면 실행 즉시 명확한 에러가 난다.
 
 기본 모델은 `src/msk/config.py`의 `DEFAULT_MODELS`에서 설정하며 `--model`로 덮어쓴다.
 
@@ -43,11 +48,11 @@ cp .env.example .env    # 사용할 프로바이더의 키 입력
 ## 사용 예시
 
 ```bash
-# 최신 게시물 100개를 Claude로 분석 (권장)
-uv run python main.py --source arctic --limit 100 --provider anthropic
+# 최신 게시물 100개를 GPT로 분석 (기본)
+uv run python main.py --source arctic --limit 100 --gpt
 
-# GPT로 분석
-uv run python main.py --source arctic --limit 100 --provider openai
+# Claude로 분석
+uv run python main.py --source arctic --limit 100 --claude
 
 # 특정 기간만 수집
 uv run python main.py --source arctic --limit 500 --after 2025-01-01 --before 2025-06-30

@@ -34,8 +34,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--oldest-first", action="store_true",
                    help="arctic: walk forward from the oldest posts "
                         "(default is newest-first)")
-    p.add_argument("--provider", choices=config.VALID_PROVIDERS, default="anthropic",
-                   help="LLM provider for qualitative analysis")
+    # Provider selection: --provider openai|anthropic, or the --gpt / --claude
+    # shorthands. All three write to the same dest, so they are exclusive.
+    prov = p.add_mutually_exclusive_group()
+    prov.add_argument("--provider", choices=config.VALID_PROVIDERS,
+                      default=config.DEFAULT_PROVIDER, dest="provider",
+                      help=f"LLM provider (default: {config.DEFAULT_PROVIDER})")
+    prov.add_argument("--gpt", "-gpt", dest="provider", action="store_const",
+                      const="openai", help="Shorthand for --provider openai")
+    prov.add_argument("--claude", "-claude", dest="provider", action="store_const",
+                      const="anthropic", help="Shorthand for --provider anthropic")
     p.add_argument("--model", default=None, help="Override the provider's default model")
     p.add_argument("--from-cache", action="store_true",
                    help="Skip fetching; load the most recent raw JSON")

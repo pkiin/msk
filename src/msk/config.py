@@ -35,6 +35,10 @@ VALID_TIME_FILTERS = ("hour", "day", "week", "month", "year", "all")
 # --- LLM parameters ------------------------------------------------------
 VALID_PROVIDERS = ("anthropic", "openai")
 
+# Selected with --gpt / --claude (or --provider). OpenAI is the default simply
+# because it is the provider currently configured; switch freely.
+DEFAULT_PROVIDER = "openai"
+
 # Default models per provider. Override with --model on the CLI.
 DEFAULT_MODELS = {
     "anthropic": "claude-opus-4-8",
