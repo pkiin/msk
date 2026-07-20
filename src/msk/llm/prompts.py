@@ -36,6 +36,11 @@ Rules:
 8. Do not produce a persona.
 9. Do not propose educational interventions in this first pass.
 
+Incidents may come from the comments as well as the original post: when a
+commenter recounts their own delegation-failure-recovery sequence, extract it
+as an incident. Retrospective and discussion threads often carry their real
+incidents in the replies. Attribute evidence to whoever reported it.
+
 If the thread contains no delegation-failure-recovery sequence at all, return
 an empty incidents list rather than inventing one.
 """
