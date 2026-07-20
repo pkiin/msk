@@ -30,6 +30,8 @@ def fetch_posts(
     query: str | None = None,
     subreddit: str | None = None,
     oldest_first: bool = False,
+    with_comments: bool = False,
+    comments_per_post: int = 60,
 ) -> list[dict[str, Any]]:
     """Fetch normalized posts from the chosen source.
 
@@ -54,7 +56,10 @@ def fetch_posts(
         raise ValueError(
             f"Unknown source {source!r}. Choose one of {VALID_SOURCES}."
         )
-    return dedupe(posts)
+    posts = dedupe(posts)
+    if with_comments:
+        posts = arctic_shift.attach_comments(posts, per_post=comments_per_post)
+    return posts
 
 
 __all__ = ["fetch_posts", "VALID_SOURCES", "reddit_json", "arctic_shift"]

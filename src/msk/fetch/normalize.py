@@ -54,6 +54,24 @@ def normalize_post(raw: dict[str, Any], source: str) -> dict[str, Any]:
     }
 
 
+def normalize_comment(raw: dict[str, Any]) -> dict[str, Any]:
+    """Map a raw comment dict to a compact schema.
+
+    ``is_submitter`` is preserved because the annotation prompts depend on
+    telling the original author's confirmations apart from other commenters'
+    unverified hypotheses.
+    """
+    return {
+        "id": raw.get("id", ""),
+        "body": raw.get("body", "") or "",
+        "author": raw.get("author"),
+        "score": raw.get("score"),
+        "created_utc": raw.get("created_utc"),
+        "parent_id": raw.get("parent_id"),
+        "is_submitter": bool(raw.get("is_submitter", False)),
+    }
+
+
 def dedupe(posts: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Drop duplicate posts by id, preserving first-seen order."""
     seen: set[str] = set()

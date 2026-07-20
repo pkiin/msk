@@ -1,11 +1,13 @@
-"""LangGraph state graph for multi-step qualitative analysis.
+"""LangGraph state graph for two-pass qualitative incident annotation.
 
-Flow:  chunk -> analyze_chunks (map) -> synthesize (reduce)
+Flow:  extract (pass 1, per thread) -> analyze (pass 2, per incident)
 
-Each node mutates a shared ``AnalysisState``. The map step extracts topics,
-pain points and sentiment per chunk; the reduce step folds those into one
-community-wide :class:`FinalAnalysis`. The same graph runs on any provider
-because every model call uses LangChain's ``with_structured_output``.
+Pass 1 turns each thread into an evidence-only Incident Card. Pass 2 takes
+each extracted incident *on its own* — it never sees the raw thread, which is
+what keeps it from adding events the evidence pass did not record.
+
+Both passes run through LangChain's ``.batch()`` so threads and incidents are
+processed concurrently rather than one at a time.
 """
 
 from __future__ import annotations
@@ -17,102 +19,121 @@ from langgraph.graph import END, START, StateGraph
 
 from .. import config
 from . import make_chat_model
-from .schemas import ChunkAnalysis, FinalAnalysis
+from .prompts import build_analysis_prompt, build_extraction_prompt
+from .schemas import IncidentAnalysis, IncidentCard
 
 
 class AnalysisState(TypedDict, total=False):
     posts: list[dict[str, Any]]
     provider: str
     model: str | None
-    chunks: list[str]
-    chunk_analyses: list[dict[str, Any]]
-    final: dict[str, Any]
-
-
-def _format_post(post: dict[str, Any]) -> str:
-    title = post.get("title", "") or ""
-    body = (post.get("selftext", "") or "").strip()
-    flair = post.get("link_flair_text") or ""
-    score = post.get("score")
-    header = f"- [{flair}] {title}".replace("[] ", "")
-    parts = [f"{header} (score={score})"]
-    if body:
-        # Trim very long bodies so chunks stay within token limits.
-        parts.append(f"  {body[:600]}")
-    return "\n".join(parts)
-
-
-def _chunk_node(state: AnalysisState) -> AnalysisState:
-    posts = state["posts"]
-    size = config.LLM_CHUNK_SIZE
-    chunks = []
-    for i in range(0, len(posts), size):
-        block = "\n".join(_format_post(p) for p in posts[i : i + size])
-        chunks.append(block)
-    return {"chunks": chunks}
+    cards: list[dict[str, Any]]
+    analyses: list[dict[str, Any]]
 
 
 def _model_for(state: AnalysisState) -> BaseChatModel:
     return make_chat_model(
-        provider=state.get("provider", "anthropic"), model=state.get("model")
+        provider=state.get("provider", config.DEFAULT_PROVIDER),
+        model=state.get("model"),
     )
 
 
-def _analyze_chunks_node(state: AnalysisState) -> AnalysisState:
-    model = _model_for(state).with_structured_output(ChunkAnalysis)
+def _batch(model: Any, prompts: list[str]) -> list[Any]:
+    """Run prompts concurrently, tolerating individual failures."""
+    if not prompts:
+        return []
+    return model.batch(
+        prompts,
+        config={"max_concurrency": config.LLM_CONCURRENCY},
+        return_exceptions=True,
+    )
+
+
+def _extract_node(state: AnalysisState) -> AnalysisState:
+    """Pass 1: thread -> Incident Card (evidence only)."""
+    model = _model_for(state).with_structured_output(IncidentCard)
+    posts = state["posts"]
+    prompts = [build_extraction_prompt(p) for p in posts]
+    results = _batch(model, prompts)
+
+    cards: list[dict[str, Any]] = []
+    for post, result in zip(posts, results):
+        if isinstance(result, Exception) or result is None:
+            continue
+        card = result.model_dump()
+        # Anchor the card to the real thread; the model can drift on ids.
+        card["thread_id"] = post.get("id", "") or card.get("thread_id", "")
+        card["_post"] = {
+            "title": post.get("title"),
+            "permalink": post.get("permalink"),
+            "score": post.get("score"),
+            "num_comments": post.get("num_comments"),
+            "created_utc": post.get("created_utc"),
+            "num_comments_fetched": len(post.get("comments") or []),
+        }
+        # Give every incident a stable, thread-scoped id.
+        for i, inc in enumerate(card.get("incidents") or [], start=1):
+            if not inc.get("incident_id"):
+                inc["incident_id"] = f"{card['thread_id']}-{i}"
+        cards.append(card)
+    return {"cards": cards}
+
+
+def _analyze_node(state: AnalysisState) -> AnalysisState:
+    """Pass 2: each Incident Card entry -> analysis, incident by incident."""
+    model = _model_for(state).with_structured_output(IncidentAnalysis)
+
+    pairs: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    for card in state["cards"]:
+        for incident in card.get("incidents") or []:
+            pairs.append((card, incident))
+
+    prompts = [build_analysis_prompt(inc, card) for card, inc in pairs]
+    results = _batch(model, prompts)
+
     analyses: list[dict[str, Any]] = []
-    for idx, chunk in enumerate(state["chunks"], start=1):
-        prompt = (
-            "You are analyzing posts from the subreddit r/vibecoding "
-            "(a community about AI-assisted 'vibe coding'). From the posts "
-            "below, extract the main topics/themes, recurring questions or "
-            "pain points, and the overall sentiment.\n\n"
-            f"Posts (chunk {idx}):\n{chunk}"
+    for (card, incident), result in zip(pairs, results):
+        if isinstance(result, Exception) or result is None:
+            continue
+        analyses.append(
+            {
+                "thread_id": card.get("thread_id"),
+                "incident_id": incident.get("incident_id"),
+                "incident": incident,
+                "card": card,
+                "analysis": result.model_dump(),
+            }
         )
-        result: ChunkAnalysis = model.invoke(prompt)  # type: ignore[assignment]
-        analyses.append(result.model_dump())
-    return {"chunk_analyses": analyses}
-
-
-def _synthesize_node(state: AnalysisState) -> AnalysisState:
-    model = _model_for(state).with_structured_output(FinalAnalysis)
-    import json
-
-    joined = json.dumps(state["chunk_analyses"], ensure_ascii=False, indent=2)
-    prompt = (
-        "You are given per-chunk analyses of posts from r/vibecoding. "
-        "Merge and deduplicate them into a single community-wide analysis: "
-        "consolidate overlapping topics, rank pain points by prevalence, "
-        "summarize overall sentiment, and write a short narrative summary of "
-        "what this subreddit is about and what its members care about.\n\n"
-        f"Per-chunk analyses (JSON):\n{joined}"
-    )
-    result: FinalAnalysis = model.invoke(prompt)  # type: ignore[assignment]
-    return {"final": result.model_dump()}
+    return {"analyses": analyses}
 
 
 def build_graph() -> Any:
-    """Compile and return the analysis StateGraph."""
+    """Compile and return the two-pass annotation graph."""
     graph = StateGraph(AnalysisState)
-    graph.add_node("chunk", _chunk_node)
-    graph.add_node("analyze_chunks", _analyze_chunks_node)
-    graph.add_node("synthesize", _synthesize_node)
-    graph.add_edge(START, "chunk")
-    graph.add_edge("chunk", "analyze_chunks")
-    graph.add_edge("analyze_chunks", "synthesize")
-    graph.add_edge("synthesize", END)
+    graph.add_node("extract", _extract_node)
+    graph.add_node("analyze", _analyze_node)
+    graph.add_edge(START, "extract")
+    graph.add_edge("extract", "analyze")
+    graph.add_edge("analyze", END)
     return graph.compile()
 
 
 def run_analysis(
     posts: list[dict[str, Any]],
-    provider: str = "anthropic",
+    provider: str | None = None,
     model: str | None = None,
 ) -> dict[str, Any]:
-    """Invoke the graph and return the final analysis dict."""
+    """Annotate threads and return ``{"cards": [...], "analyses": [...]}``."""
     if not posts:
-        return {}
+        return {"cards": [], "analyses": []}
     app = build_graph()
-    state: AnalysisState = {"posts": posts, "provider": provider, "model": model}
+    state: AnalysisState = {
+        "posts": posts,
+        "provider": provider or config.DEFAULT_PROVIDER,
+        "model": model,
+    }
     result = app.invoke(state)
-    return result.get("final", {})
+    return {
+        "cards": result.get("cards", []),
+        "analyses": result.get("analyses", []),
+    }

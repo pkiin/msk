@@ -40,10 +40,14 @@ def make_chat_model(
 
 def analyze(
     posts: list[dict[str, Any]],
-    provider: str = "anthropic",
+    provider: str | None = None,
     model: str | None = None,
 ) -> dict[str, Any]:
-    """Run the LangGraph analysis pipeline and return the final dict."""
+    """Run the two-pass annotation pipeline.
+
+    Returns ``{"cards": [...], "analyses": [...]}`` — pass-1 Incident Cards
+    and the pass-2 analysis for each extracted incident.
+    """
     from .graph import run_analysis
 
     return run_analysis(posts, provider=provider, model=model)

@@ -21,10 +21,25 @@ Reddit r/vibecoding 서브레딧 게시물을 **인증 없이** 수집하고, **
   JSON 대신 HTML 봇 차단 페이지(403)를 반환한다 (`www`/`old` 양쪽 모두 확인).
   이 경로가 막히면 `--source arctic`을 사용한다.
 
-## LLM 분석 (LangChain + LangGraph)
+## LLM 분석 — 2-pass 인시던트 주석 (LangChain + LangGraph)
 
-모든 LLM 호출은 LangChain을 거치며, 다단계 분석은 LangGraph 상태 그래프로 실행:
-`chunk → analyze_chunks(주제·페인포인트·감성 추출) → synthesize(종합)`.
+비프로그래머의 AI 코딩 도구 사용에서 발생한 **위임–실패–복구 시퀀스**를
+증거 기반으로 주석한다. LangGraph 그래프: `extract(1차) → analyze(2차)`.
+
+- **1차 (증거 추출)** — 해석 금지, 관찰 가능한 증거만. 스레드당 1콜.
+  작성자가 명시 확인하지 않은 근본원인은 추론하지 않고, 댓글 조언은
+  작성자가 해결을 확인하기 전까지 `community_hypothesis`로만 기록한다.
+  위임–실패–복구 시퀀스가 없는 스레드는 빈 incidents로 반환.
+- **2차 (분석)** — 1차가 만든 Incident Card만 입력으로 받는다(원문 미열람).
+  없던 사건을 추가할 수 없게 하려는 의도적 격리. 인시던트당 1콜.
+  실패 메커니즘·위임 메커니즘·감독 주체성 붕괴·지식 격차·최소 감독 지식·
+  개입 시점·리스크 6개 차원(0–3)을 산출.
+
+두 패스 모두 `.batch()`로 동시 실행된다 (`config.LLM_CONCURRENCY`, 기본 6).
+
+**댓글이 필수다.** 1차 규칙상 "작성자 확인"과 "커뮤니티 가설"을 구분하려면
+댓글이 있어야 하므로, LLM 실행 시 스레드별 댓글을 함께 수집한다
+(`--no-comments`로 끌 수 있으나 근본원인 판정 품질이 떨어진다).
 
 프로바이더는 플래그로 선택하며, 둘은 동시에 쓸 수 없다:
 
@@ -48,8 +63,8 @@ cp .env.example .env    # 사용할 프로바이더의 키 입력
 ## 사용 예시
 
 ```bash
-# 최신 게시물 100개를 GPT로 분석 (기본)
-uv run python main.py --source arctic --limit 100 --gpt
+# 댓글이 쌓인 과거 스레드를 GPT로 주석 (권장)
+uv run python main.py --source arctic --limit 100 --before 2025-06-01 --gpt
 
 # Claude로 분석
 uv run python main.py --source arctic --limit 100 --claude
@@ -67,9 +82,23 @@ uv run python main.py --from-cache --no-llm
 
 ## 출력
 
-- `data/raw/vibecoding_<source>_<sort>_<count>.json` — 정규화된 원본 게시물
-- `data/processed/*.csv` — 통계 테이블(요약, 상위 게시물, 플레어, 시간대, 키워드)
-- `data/processed/report.md` — 통계 + LLM 종합 리포트
+원본·통계:
+- `data/raw/vibecoding_<source>_<sort>_<count>.json` — 정규화된 원본(+댓글)
+- `data/processed/{summary,top_by_*,flair_distribution,time_patterns,keyword_frequency}.csv`
+- `data/processed/report.md` — 통계 + 인시던트 주석 요약
+
+인시던트 주석 5종:
+
+| 파일 | 단위 | 내용 |
+|------|------|------|
+| `threads.csv` | 스레드 | 요약, 작성자 숙련도, 프로젝트 맥락, 인시던트 수 |
+| `incidents.csv` | 인시던트 | 분석용 메인 테이블 (30개 열) |
+| `evidence.jsonl` | 인시던트 | 원문 인용 스팬·타임라인·미해결 질문 (감사 추적용) |
+| `oversight_concepts.csv` | 감독 개념 | 인지 단서, 검증 행동, 안전한 첫 행동, 에스컬레이션 조건 |
+| `benchmark_cases.jsonl` | 인시던트 | Card + 분석 전체 (벤치마크용) |
+
+`evidence.jsonl`은 **해석을 섞지 않고 인용만** 담아, 모든 주장을 원문으로
+역추적할 수 있게 분리해 둔 파일이다. CSV의 다중값 열은 ` | `로 구분된다.
 
 `data/`와 `.env`는 `.gitignore`에 포함되어 커밋되지 않는다.
 
@@ -79,6 +108,9 @@ uv run python main.py --from-cache --no-llm
   페이지를 반환한다. User-Agent를 바꿔도 우회되지 않으므로 `--source arctic`을 쓴다.
 - Arctic Shift는 rate limit이 빡빡하다. 대량 수집 시 HTTP 422가 잦으면
   `src/msk/config.py`의 `REQUEST_DELAY`를 올린다.
+- **댓글 아카이브는 게시물보다 지연된다.** 당일~최근 스레드는 댓글이 0건으로
+  오는 경우가 많다. 인시던트 주석에는 `--before`로 어느 정도 지난
+  (댓글이 쌓인) 구간을 지정하는 편이 결과가 좋다.
 - 네트워크 없이 파이프라인 로직만 검증하려면 `--from-cache --no-llm`.
 
 ## 구조

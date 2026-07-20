@@ -58,40 +58,85 @@ def build_report(
     lines.append(_df_to_md(tables.get("keyword_frequency", pd.DataFrame())))
     lines.append("")
 
-    # --- LLM qualitative section ---
-    lines.append("## 주제 클러스터 (LLM)")
-    topics = llm.get("topics") or []
-    if topics:
-        for t in topics:
-            lines.append(f"### {t.get('name', '')}")
-            if t.get("description"):
-                lines.append(t["description"])
-            examples = t.get("example_titles") or []
-            for ex in examples:
-                lines.append(f"- {ex}")
-            lines.append("")
-    else:
-        lines.append("_(no LLM analysis)_")
+    lines.extend(_incident_section(llm))
+    return "\n".join(lines)
+
+
+def _incident_section(llm: dict[str, Any]) -> list[str]:
+    """Summarize the two-pass annotation output.
+
+    The CSV/JSONL exports are the real deliverable; this is a readable
+    overview that keeps evidence status visible rather than flattening
+    confirmed causes together with community guesses.
+    """
+    lines: list[str] = ["## 인시던트 주석 결과 (2-pass LLM)"]
+    cards = llm.get("cards") or []
+    analyses = llm.get("analyses") or []
+
+    if not cards:
+        lines += ["_(no annotation run)_", ""]
+        return lines
+
+    threads_with = sum(1 for c in cards if c.get("incidents"))
+    lines += [
+        f"- 주석된 스레드: {len(cards)}개 (인시던트 보유: {threads_with}개)",
+        f"- 추출된 인시던트: {len(analyses)}건",
+        "",
+    ]
+
+    # Root-cause status distribution — how much is actually confirmed.
+    status_counts: dict[str, int] = {}
+    for item in analyses:
+        st = ((item.get("incident") or {}).get("root_cause") or {}).get(
+            "status", "unknown"
+        )
+        status_counts[st] = status_counts.get(st, 0) + 1
+    if status_counts:
+        lines.append("### 근본원인 확실성 분포")
+        for st, n in sorted(status_counts.items(), key=lambda kv: -kv[1]):
+            lines.append(f"- `{st}`: {n}건")
         lines.append("")
 
-    lines.append("## 반복되는 질문·페인포인트 (LLM)")
-    pains = llm.get("pain_points") or []
-    if pains:
-        for p in pains:
-            lines.append(f"- **{p.get('issue', '')}** ({p.get('frequency', '')})")
-    else:
-        lines.append("_(none)_")
-    lines.append("")
+    # Recurring knowledge gaps across incidents.
+    concept_counts: dict[str, int] = {}
+    for item in analyses:
+        for gap in (item.get("analysis") or {}).get("knowledge_gaps") or []:
+            c = gap.get("concept")
+            if c:
+                concept_counts[c] = concept_counts.get(c, 0) + 1
+    if concept_counts:
+        lines.append("### 반복되는 지식 격차 (상위 15)")
+        for c, n in sorted(concept_counts.items(), key=lambda kv: -kv[1])[:15]:
+            lines.append(f"- {c} ({n})")
+        lines.append("")
 
-    lines.append("## 감성 요약 (LLM)")
-    lines.append(llm.get("overall_sentiment") or "_(none)_")
-    lines.append("")
+    # Highest-risk incidents by summed risk dimensions.
+    scored = []
+    for item in analyses:
+        risk = (item.get("analysis") or {}).get("risk") or {}
+        total = sum(v for v in risk.values() if isinstance(v, int))
+        scored.append((total, item))
+    scored.sort(key=lambda t: -t[0])
 
-    lines.append("## 종합 요약 (LLM)")
-    lines.append(llm.get("summary") or "_(none)_")
-    lines.append("")
+    if scored:
+        lines.append("### 고위험 인시던트 (상위 10)")
+        lines.append("| incident_id | risk합 | 심각도 | 비가역성 | 근본원인 상태 |")
+        lines.append("|:---|---:|---:|---:|:---|")
+        for total, item in scored[:10]:
+            risk = (item.get("analysis") or {}).get("risk") or {}
+            st = ((item.get("incident") or {}).get("root_cause") or {}).get("status")
+            lines.append(
+                f"| {item.get('incident_id')} | {total} | "
+                f"{risk.get('severity')} | {risk.get('irreversibility')} | {st} |"
+            )
+        lines.append("")
 
-    return "\n".join(lines)
+    lines += [
+        "> 상세 데이터: `incidents.csv`, `threads.csv`, `oversight_concepts.csv`, "
+        "`evidence.jsonl`, `benchmark_cases.jsonl`",
+        "",
+    ]
+    return lines
 
 
 def save_report(text: str, name: str = "report") -> Path:

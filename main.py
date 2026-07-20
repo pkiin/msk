@@ -14,7 +14,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from src.msk import analyze_stats, config, report, storage
+from src.msk import analyze_stats, config, export, report, storage
 from src.msk.fetch import VALID_SOURCES, fetch_posts
 from src.msk.llm import analyze as llm_analyze
 
@@ -50,7 +50,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--cache-file", default=None,
                    help="Specific raw JSON to load with --from-cache")
     p.add_argument("--no-llm", action="store_true",
-                   help="Skip LLM analysis (stats + report only)")
+                   help="Skip LLM annotation (stats + report only)")
+    p.add_argument("--no-comments", action="store_true",
+                   help="Skip fetching comments. Faster, but pass 1 loses the "
+                        "commenter replies it needs to tell confirmed root "
+                        "causes from community hypotheses.")
+    p.add_argument("--comments-per-post", type=int,
+                   default=config.COMMENTS_PER_POST,
+                   help="Max comments to fetch per thread")
     return p.parse_args(argv)
 
 
@@ -72,6 +79,8 @@ def main(argv: list[str] | None = None) -> int:
             before=args.before,
             query=args.query,
             oldest_first=args.oldest_first,
+            with_comments=not args.no_comments and not args.no_llm,
+            comments_per_post=args.comments_per_post,
         )
         print(f"[fetch] got {len(posts)} posts")
         if posts:
@@ -88,14 +97,23 @@ def main(argv: list[str] | None = None) -> int:
     csv_paths = analyze_stats.save_tables(tables)
     print(f"[stats] wrote {len(csv_paths)} CSVs to {config.PROCESSED_DIR}")
 
-    # --- 3. LLM (LangGraph) --------------------------------------------
+    # --- 3. Two-pass annotation (LangGraph) -----------------------------
     llm_result: dict = {}
     if args.no_llm:
         print("[llm] skipped (--no-llm)")
     else:
-        print(f"[llm] provider={args.provider} model={args.model or 'default'} ...")
+        with_comments = sum(1 for p in posts if p.get("comments"))
+        print(f"[llm] provider={args.provider} model={args.model or 'default'} "
+              f"| {with_comments}/{len(posts)} threads have comments")
+        print("[llm] pass 1: extracting evidence -> pass 2: analyzing incidents ...")
         llm_result = llm_analyze(posts, provider=args.provider, model=args.model)
-        print("[llm] analysis complete")
+        n_cards = len(llm_result.get("cards") or [])
+        n_inc = len(llm_result.get("analyses") or [])
+        print(f"[llm] {n_cards} threads annotated, {n_inc} incidents extracted")
+
+        paths = export.export_all(llm_result)
+        for name, path in paths.items():
+            print(f"[export] {name} -> {path}")
 
     # --- 4. Report ------------------------------------------------------
     meta = {

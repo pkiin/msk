@@ -45,8 +45,13 @@ DEFAULT_MODELS = {
     "openai": "gpt-4o",
 }
 
-# How many posts to pack into a single LLM chunk during analysis.
-LLM_CHUNK_SIZE = 25
+# Concurrent LLM calls during the two annotation passes. Raise for speed,
+# lower if the provider rate-limits.
+LLM_CONCURRENCY = 6
+
+# Comments pulled per thread. Threads are the annotation unit, and commenter
+# replies are what let pass 1 separate confirmed causes from hypotheses.
+COMMENTS_PER_POST = 60
 
 
 @dataclass(frozen=True)

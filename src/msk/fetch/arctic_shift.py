@@ -17,9 +17,10 @@ from typing import Any
 import httpx
 
 from .. import config
-from .normalize import normalize_post
+from .normalize import normalize_comment, normalize_post
 
 _ENDPOINT = "https://arctic-shift.photon-reddit.com/api/posts/search"
+_COMMENTS_ENDPOINT = "https://arctic-shift.photon-reddit.com/api/comments/search"
 _PAGE_SIZE = 100
 
 
@@ -95,10 +96,59 @@ def fetch_historical(
     return posts[:limit]
 
 
-def _get_with_retry(
-    client: httpx.Client, params: dict[str, Any]
+def fetch_comments(
+    link_id: str, limit: int = 100, client: httpx.Client | None = None
 ) -> list[dict[str, Any]]:
-    """GET the search endpoint with backoff; return the ``data`` list.
+    """Return up to ``limit`` comments for one submission id."""
+    owns_client = client is None
+    if client is None:
+        client = httpx.Client(
+            timeout=config.REQUEST_TIMEOUT,
+            headers={"User-Agent": config.USER_AGENT},
+        )
+    try:
+        raw = _get_with_retry(
+            client,
+            {"link_id": link_id, "limit": min(limit, _PAGE_SIZE)},
+            endpoint=_COMMENTS_ENDPOINT,
+        )
+        return [normalize_comment(c) for c in raw]
+    finally:
+        if owns_client:
+            client.close()
+
+
+def attach_comments(
+    posts: list[dict[str, Any]], per_post: int = 60
+) -> list[dict[str, Any]]:
+    """Attach a ``comments`` list to each post, in place.
+
+    Threads are the unit of annotation, and the prompts need commenter
+    replies to separate confirmed root causes from community hypotheses.
+    """
+    headers = {"User-Agent": config.USER_AGENT}
+    with httpx.Client(timeout=config.REQUEST_TIMEOUT, headers=headers) as client:
+        for post in posts:
+            pid = post.get("id")
+            if not pid:
+                post["comments"] = []
+                continue
+            try:
+                post["comments"] = fetch_comments(pid, per_post, client=client)
+            except Exception:
+                # A thread without comments is still analyzable; don't abort
+                # a long collection run over one failed fetch.
+                post["comments"] = []
+            time.sleep(config.REQUEST_DELAY)
+    return posts
+
+
+def _get_with_retry(
+    client: httpx.Client,
+    params: dict[str, Any],
+    endpoint: str = _ENDPOINT,
+) -> list[dict[str, Any]]:
+    """GET a search endpoint with backoff; return the ``data`` list.
 
     Arctic Shift signals server-side rate limiting with HTTP 422 and a body
     like ``{"error": "Timeout. Maybe slow down a bit"}``, so 422 is treated
@@ -107,7 +157,7 @@ def _get_with_retry(
     delay = config.REQUEST_DELAY
     last_detail: str = ""
     for _ in range(config.MAX_RETRIES):
-        resp = client.get(_ENDPOINT, params=params)
+        resp = client.get(endpoint, params=params)
         if resp.status_code == 200:
             payload = resp.json()
             # The endpoint wraps results in {"data": [...]}.
