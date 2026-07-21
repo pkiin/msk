@@ -32,6 +32,7 @@ def fetch_posts(
     oldest_first: bool = False,
     with_comments: bool = False,
     comments_per_post: int = 60,
+    min_comments: int = 1,
 ) -> list[dict[str, Any]]:
     """Fetch normalized posts from the chosen source.
 
@@ -58,7 +59,9 @@ def fetch_posts(
         )
     posts = dedupe(posts)
     if with_comments:
-        posts = arctic_shift.attach_comments(posts, per_post=comments_per_post)
+        posts = arctic_shift.attach_comments(
+            posts, per_post=comments_per_post, min_comments=min_comments
+        )
     return posts
 
 

@@ -119,18 +119,32 @@ def fetch_comments(
 
 
 def attach_comments(
-    posts: list[dict[str, Any]], per_post: int = 60
+    posts: list[dict[str, Any]],
+    per_post: int = 60,
+    min_comments: int = 1,
 ) -> list[dict[str, Any]]:
     """Attach a ``comments`` list to each post, in place.
 
     Threads are the unit of annotation, and the prompts need commenter
     replies to separate confirmed root causes from community hypotheses.
+
+    Each fetch costs one request plus a rate-limit delay, so threads whose
+    reported ``num_comments`` is below ``min_comments`` are skipped (their
+    comment list is set empty without a request). With the default of 1 this
+    only skips threads that have no comments to fetch anyway — on a month of
+    r/vibecoding that is ~half of them, roughly halving the wall time.
     """
     headers = {"User-Agent": config.USER_AGENT}
+    to_fetch = [
+        p for p in posts
+        if p.get("id") and (p.get("num_comments") or 0) >= min_comments
+    ]
+    total = len(to_fetch)
     with httpx.Client(timeout=config.REQUEST_TIMEOUT, headers=headers) as client:
+        done = 0
         for post in posts:
             pid = post.get("id")
-            if not pid:
+            if not pid or (post.get("num_comments") or 0) < min_comments:
                 post["comments"] = []
                 continue
             try:
@@ -139,6 +153,9 @@ def attach_comments(
                 # A thread without comments is still analyzable; don't abort
                 # a long collection run over one failed fetch.
                 post["comments"] = []
+            done += 1
+            if done % 100 == 0:
+                print(f"[comments] {done}/{total} threads fetched", flush=True)
             time.sleep(config.REQUEST_DELAY)
     return posts
 

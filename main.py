@@ -46,6 +46,13 @@ def _add_fetch_args(p: argparse.ArgumentParser) -> None:
                         "hypothesis distinction).")
     p.add_argument("--comments-per-post", type=int, default=config.COMMENTS_PER_POST,
                    help="Max comments to fetch per thread")
+    p.add_argument("--min-comments", type=int, default=1,
+                   help="Only fetch comments for threads with at least this many "
+                        "reported comments (default 1 skips zero-comment threads, "
+                        "which have nothing to fetch). Raise it to fetch fewer.")
+    p.add_argument("--label", default=None,
+                   help="Name the raw file vibecoding_<label>.json (e.g. 2026-06) "
+                        "so per-month collections don't overwrite each other")
 
 
 def _add_provider_args(p: argparse.ArgumentParser) -> None:
@@ -119,10 +126,13 @@ def do_fetch(args: argparse.Namespace) -> list[dict]:
         oldest_first=args.oldest_first,
         with_comments=want_comments,
         comments_per_post=args.comments_per_post,
+        min_comments=args.min_comments,
     )
     print(f"[fetch] got {len(posts)} threads")
     if posts:
-        raw_path = storage.save_raw(posts, source=args.source, sort=args.sort)
+        raw_path = storage.save_raw(
+            posts, source=args.source, sort=args.sort, label=args.label
+        )
         print(f"[save] {raw_path}")
     return posts
 

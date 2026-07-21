@@ -14,10 +14,24 @@ from typing import Any
 from . import config
 
 
-def save_raw(posts: list[dict[str, Any]], source: str, sort: str) -> Path:
-    """Write posts to ``data/raw/vibecoding_<source>_<sort>_<count>.json``."""
+def save_raw(
+    posts: list[dict[str, Any]],
+    source: str,
+    sort: str,
+    label: str | None = None,
+) -> Path:
+    """Write posts to ``data/raw/``.
+
+    Without a label the filename is ``vibecoding_<source>_<sort>_<count>.json``.
+    With one (e.g. ``2026-06``) it becomes ``vibecoding_<label>.json`` so that
+    per-month collections don't overwrite each other.
+    """
     config.ensure_data_dirs()
-    filename = f"vibecoding_{source}_{sort}_{len(posts)}.json"
+    if label:
+        safe = "".join(c if c.isalnum() or c in "-_" else "-" for c in label)
+        filename = f"vibecoding_{safe}.json"
+    else:
+        filename = f"vibecoding_{source}_{sort}_{len(posts)}.json"
     path = config.RAW_DIR / filename
     path.write_text(
         json.dumps(posts, ensure_ascii=False, indent=2), encoding="utf-8"
