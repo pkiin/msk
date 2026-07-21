@@ -9,6 +9,37 @@ Reddit r/vibecoding 서브레딧 게시물을 **인증 없이** 수집하고, **
 수집(fetch) → 저장(raw JSON) → 통계(pandas) → LLM(LangChain/LangGraph) → 리포트(md) + CSV
 ```
 
+## 서브커맨드 (수집/분석 분리)
+
+LLM 요금이 나가기 전에 **몇 건 모이는지·비용이 얼마인지 먼저 확인**할 수 있도록
+단계를 나눴다.
+
+| 커맨드 | 하는 일 | 요금 |
+|--------|---------|------|
+| `fetch` | 스레드(+댓글) 수집 → raw JSON 저장 → **비용 미리보기** 출력 | 무료 |
+| `analyze` | 저장된 raw JSON 로드 → 통계 + 2-pass 주석 → 5종 파일 | **유료** (확인 프롬프트 있음) |
+| `run` | fetch + analyze 한 번에 | 유료 |
+
+```bash
+# 1) 최근 일주일치가 몇 건인지·비용이 얼마일지만 확인 (무료)
+uv run python main.py fetch --last-week --limit 100
+
+# 볼륨만 빠르게 세기 (댓글 없이 → 훨씬 빠름)
+uv run python main.py fetch --last-week --limit 1000 --no-comments
+
+# 2) 캐시된 데이터로 분석 (실행 전 비용 추정 + y/N 확인)
+uv run python main.py analyze --gpt          # 확인 후 진행
+uv run python main.py analyze --gpt --yes     # 확인 생략
+uv run python main.py analyze --no-llm        # 통계만, 무료
+```
+
+기간 지정: `--last-week`(최근 7일), `--days N`(최근 N일), 또는
+`--after`/`--before`(ISO 날짜·epoch). 앞의 둘은 `--after`를 자동 계산한다.
+
+> **주의 — 볼륨이 크다.** r/vibecoding은 매우 활발해서 최근 기준 **주당 2000건+**
+> 나온다. `--limit`으로 반드시 상한을 두고, 먼저 `fetch`로 규모와 비용을 확인한 뒤
+> `analyze`를 돌리는 것을 권장한다. 비용 추정 단가는 `config.PRICING`에서 수정한다.
+
 ## 수집 소스 (둘 다 인증 불필요)
 
 - **`--source arctic` (권장·기본 동작 확인됨)** —
@@ -29,6 +60,9 @@ Reddit r/vibecoding 서브레딧 게시물을 **인증 없이** 수집하고, **
 - **1차 (증거 추출)** — 해석 금지, 관찰 가능한 증거만. 스레드당 1콜.
   작성자가 명시 확인하지 않은 근본원인은 추론하지 않고, 댓글 조언은
   작성자가 해결을 확인하기 전까지 `community_hypothesis`로만 기록한다.
+  인시던트는 OP뿐 아니라 **댓글에서도** 뽑는다 — 댓글 작성자가 본인의
+  위임–실패–복구 사례를 이야기하면 인시던트로 추출하고(회고·토론 스레드는
+  본문보다 댓글에 실제 사건이 있는 경우가 많다), 증거는 보고한 주체에 귀속시킨다.
   위임–실패–복구 시퀀스가 없는 스레드는 빈 incidents로 반환.
 - **2차 (분석)** — 1차가 만든 Incident Card만 입력으로 받는다(원문 미열람).
   없던 사건을 추가할 수 없게 하려는 의도적 격리. 인시던트당 1콜.
@@ -63,21 +97,22 @@ cp .env.example .env    # 사용할 프로바이더의 키 입력
 ## 사용 예시
 
 ```bash
-# 댓글이 쌓인 과거 스레드를 GPT로 주석 (권장)
-uv run python main.py --source arctic --limit 100 --before 2025-06-01 --gpt
+# 댓글이 쌓인 과거 스레드를 수집 → GPT로 주석 (권장)
+uv run python main.py fetch --limit 100 --before 2025-06-01
+uv run python main.py analyze --gpt
 
-# Claude로 분석
-uv run python main.py --source arctic --limit 100 --claude
+# 한 번에 (fetch + analyze)
+uv run python main.py run --limit 100 --before 2025-06-01 --claude
 
 # 특정 기간만 수집
-uv run python main.py --source arctic --limit 500 --after 2025-01-01 --before 2025-06-30
+uv run python main.py fetch --limit 500 --after 2025-01-01 --before 2025-06-30
 
 # 키워드 필터 / 오래된 것부터
-uv run python main.py --source arctic --limit 200 --query cursor
-uv run python main.py --source arctic --limit 200 --oldest-first
+uv run python main.py fetch --limit 200 --query cursor
+uv run python main.py fetch --limit 200 --oldest-first
 
-# 재수집 없이 캐시로 재분석 / LLM 없이 통계만
-uv run python main.py --from-cache --no-llm
+# 캐시로 통계만 재생성 (무료)
+uv run python main.py analyze --no-llm
 ```
 
 ## 출력
@@ -111,7 +146,7 @@ uv run python main.py --from-cache --no-llm
 - **댓글 아카이브는 게시물보다 지연된다.** 당일~최근 스레드는 댓글이 0건으로
   오는 경우가 많다. 인시던트 주석에는 `--before`로 어느 정도 지난
   (댓글이 쌓인) 구간을 지정하는 편이 결과가 좋다.
-- 네트워크 없이 파이프라인 로직만 검증하려면 `--from-cache --no-llm`.
+- 네트워크 없이 파이프라인 로직만 검증하려면 `analyze --no-llm`.
 
 ## 구조
 
@@ -122,6 +157,8 @@ src/msk/
   storage.py           # raw JSON 저장·로딩 (캐시)
   analyze_stats.py     # pandas 정량 분석
   llm/                 # 프로바이더 팩토리 + LangGraph 그래프 + Pydantic 스키마
+  estimate.py          # 토큰 계산 + 비용 추정 (tiktoken)
+  export.py            # 인시던트 주석 5종 파일(threads/incidents/evidence/oversight/benchmark) 출력
   report.py            # 마크다운 리포트 생성
-main.py                # CLI 오케스트레이션
+main.py                # CLI (fetch / analyze / run 서브커맨드)
 ```

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -53,6 +54,28 @@ LLM_CONCURRENCY = 6
 # replies are what let pass 1 separate confirmed causes from hypotheses.
 COMMENTS_PER_POST = 60
 
+# --- Cost estimation -----------------------------------------------------
+# Approximate prices in USD per 1M tokens. THESE ARE ESTIMATES for the cost
+# preview only; verify against the provider's current pricing before relying
+# on them. Edit freely. Unknown models fall back to DEFAULT_PRICE.
+PRICING = {
+    "gpt-4o": {"in": 2.50, "out": 10.00},
+    "gpt-4o-mini": {"in": 0.15, "out": 0.60},
+    "gpt-4.1": {"in": 2.00, "out": 8.00},
+    "gpt-4.1-mini": {"in": 0.40, "out": 1.60},
+    "claude-opus-4-8": {"in": 5.00, "out": 25.00},
+    "claude-sonnet-5": {"in": 3.00, "out": 15.00},
+    "claude-haiku-4-5-20251001": {"in": 1.00, "out": 5.00},
+}
+DEFAULT_PRICE = {"in": 2.50, "out": 10.00}
+
+# Assumptions the estimator uses for the parts it cannot measure before the
+# LLM actually runs (pass-1 input is measured exactly; the rest is projected).
+EST_INCIDENTS_PER_THREAD = 0.5   # ~23 incidents / 50 threads in prior runs
+EST_OUTPUT_TOKENS_PASS1 = 500    # Incident Card JSON per thread
+EST_INPUT_TOKENS_PASS2 = 900     # system + card context + one incident
+EST_OUTPUT_TOKENS_PASS2 = 700    # analysis JSON per incident
+
 
 @dataclass(frozen=True)
 class ProviderKey:
@@ -89,3 +112,11 @@ def require_api_key(provider: str) -> str:
 def ensure_data_dirs() -> None:
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def days_ago_epoch(days: float) -> int:
+    """Return the UTC epoch (seconds) for ``days`` before now.
+
+    Used to turn --last-week / --days N into an Arctic Shift ``after`` bound.
+    """
+    return int((datetime.now(timezone.utc) - timedelta(days=days)).timestamp())
