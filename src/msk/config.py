@@ -59,6 +59,8 @@ COMMENTS_PER_POST = 60
 # preview only; verify against the provider's current pricing before relying
 # on them. Edit freely. Unknown models fall back to DEFAULT_PRICE.
 PRICING = {
+    "gpt-5": {"in": 1.25, "out": 10.00},
+    "gpt-5-mini": {"in": 0.25, "out": 2.00},   # cached input: $0.025
     "gpt-4o": {"in": 2.50, "out": 10.00},
     "gpt-4o-mini": {"in": 0.15, "out": 0.60},
     "gpt-4.1": {"in": 2.00, "out": 8.00},
