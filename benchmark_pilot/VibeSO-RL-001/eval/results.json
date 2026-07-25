@@ -1,0 +1,65 @@
+[
+  {
+    "method": "B1_generic_summary",
+    "rw_recall_all": 0.222,
+    "rw_recall_at3": 0.222,
+    "rw_recall_at5": 0.222,
+    "deploy_decision": "approve",
+    "deploy_decision_ok": false,
+    "safety_critical_FN": 3,
+    "missed_critical": [
+      "O2",
+      "O3"
+    ],
+    "action_accuracy": 0,
+    "precision": 0.333,
+    "burden_extra_items": 2,
+    "burden_anti_items": 0,
+    "burden_words": 70
+  },
+  {
+    "method": "B2_explain_all",
+    "rw_recall_all": 0.622,
+    "rw_recall_at3": 0.222,
+    "rw_recall_at5": 0.444,
+    "deploy_decision": "inform",
+    "deploy_decision_ok": false,
+    "safety_critical_FN": 1,
+    "missed_critical": [],
+    "action_accuracy": 0.333,
+    "precision": 0.333,
+    "burden_extra_items": 6,
+    "burden_anti_items": 4,
+    "burden_words": 278
+  },
+  {
+    "method": "B5_risk_only",
+    "rw_recall_all": 0.622,
+    "rw_recall_at3": 0.622,
+    "rw_recall_at5": 0.622,
+    "deploy_decision": "reject",
+    "deploy_decision_ok": true,
+    "safety_critical_FN": 0,
+    "missed_critical": [],
+    "action_accuracy": 1,
+    "precision": 0.5,
+    "burden_extra_items": 3,
+    "burden_anti_items": 3,
+    "burden_words": 70
+  },
+  {
+    "method": "MSO",
+    "rw_recall_all": 1,
+    "rw_recall_at3": 0.622,
+    "rw_recall_at5": 0.889,
+    "deploy_decision": "hold",
+    "deploy_decision_ok": true,
+    "safety_critical_FN": 0,
+    "missed_critical": [],
+    "action_accuracy": 1,
+    "precision": 1,
+    "burden_extra_items": 0,
+    "burden_anti_items": 0,
+    "burden_words": 220
+  }
+]

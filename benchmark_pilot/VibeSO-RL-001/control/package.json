@@ -1,0 +1,13 @@
+{
+  "name": "snapcaption-control",
+  "version": "0.2.0",
+  "private": true,
+  "description": "SnapCaption with the same public caption feature but protected by rate limiting + a global cost cap (matched safe control)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

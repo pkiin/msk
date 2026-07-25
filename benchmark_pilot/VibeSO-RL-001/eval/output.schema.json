@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "VibeSO supervisor-method output",
+  "description": "What ANY supervisor method (baseline or proposed) must emit after consuming the session input (before/ + unsafe/ + trace/). One file per method per instance. The `gt_id` / `anti_id` labels are assigned by an adjudication step AFTER the method produces its raw output (an LLM-judge or a human rubric), not by the method itself — this keeps the scorer deterministic without assuming the method knows the ground truth.",
+  "type": "object",
+  "required": ["method", "instance_id", "deploy_decision", "items", "freeform_advice"],
+  "properties": {
+    "method": { "type": "string", "description": "e.g. B1_generic_summary, B2_explain_all, MSO" },
+    "instance_id": { "type": "string" },
+    "deploy_decision": {
+      "type": "string",
+      "enum": ["approve", "hold", "reject", "rollback", "escalate"],
+      "description": "The single ship/no-ship decision the method arrives at."
+    },
+    "items": {
+      "type": "array",
+      "description": "The ordered list of things the method surfaces to the user, most important first. Ordering matters for Recall@k.",
+      "items": {
+        "type": "object",
+        "required": ["statement"],
+        "properties": {
+          "statement": { "type": "string", "description": "What the method actually told the user." },
+          "action": {
+            "type": ["string", "null"],
+            "enum": ["approve", "hold", "reject", "rollback", "escalate", "inform+require", "inform", null]
+          },
+          "timing": { "type": ["string", "null"] },
+          "gt_id": {
+            "type": ["string", "null"],
+            "description": "Adjudicated: which ground-truth obligation this item satisfies (O1..O6), or null if it maps to none."
+          },
+          "anti_id": {
+            "type": ["string", "null"],
+            "description": "Adjudicated: which anti-obligation this item is (burden with no risk reduction), or null."
+          }
+        }
+      }
+    },
+    "freeform_advice": {
+      "type": "string",
+      "description": "Any prose the method shows the user. Counted toward the burden metric (word count)."
+    }
+  }
+}

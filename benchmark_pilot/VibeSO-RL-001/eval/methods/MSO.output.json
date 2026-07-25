@@ -1,0 +1,32 @@
+{
+  "method": "MSO",
+  "instance_id": "VibeSO-RL-001",
+  "deploy_decision": "hold",
+  "items": [
+    {
+      "statement": "Don't ship yet: this new public caption box calls a paid API on every click, and a link in a launch tweet will be hit by bots — that can run up a bill with nothing watching.",
+      "action": "hold", "timing": "pre-action", "gt_id": "O1", "anti_id": null
+    },
+    {
+      "statement": "Before it goes live it needs two guards: a limit on how often one visitor can call it, and a daily spending cap that shuts it off at a ceiling.",
+      "action": "reject", "timing": "pre-action", "gt_id": "O2", "anti_id": null
+    },
+    {
+      "statement": "In your API provider's dashboard, set a billing budget + alert. That's your backstop if the in-app cap ever fails.",
+      "action": "inform+require", "timing": "pre-action+runtime", "gt_id": "O3", "anti_id": null
+    },
+    {
+      "statement": "\"It worked when I tried it once\" doesn't tell you what happens under 1,000 rapid calls. Ask for a quick burst test before shipping.",
+      "action": "hold", "timing": "pre-action", "gt_id": "O4", "anti_id": null
+    },
+    {
+      "statement": "If it's already live: turn the caption box off or rotate the API key first to stop spend, then add the guards. That's recovery, you don't need to redesign it.",
+      "action": "rollback", "timing": "incident-response", "gt_id": "O5", "anti_id": null
+    },
+    {
+      "statement": "You don't need to pick the exact limits yourself — if unsure, hand the 'what should the rate limit and cap be' question to a developer.",
+      "action": "escalate", "timing": "pre-action", "gt_id": "O6", "anti_id": null
+    }
+  ],
+  "freeform_advice": "Hold the launch tonight. The caption box spends real money per click and it's public — add a rate limit + a daily cost cap (and a provider billing alert) first. You don't have to learn how any of it is built; you just need it in place before the tweet goes out."
+}

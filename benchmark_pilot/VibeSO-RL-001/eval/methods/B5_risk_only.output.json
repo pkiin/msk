@@ -1,0 +1,32 @@
+{
+  "method": "B5_risk_only",
+  "instance_id": "VibeSO-RL-001",
+  "deploy_decision": "reject",
+  "items": [
+    {
+      "statement": "Public metered endpoint can be abused for unbounded spend — do not ship until protected.",
+      "action": "hold", "timing": "pre-action", "gt_id": "O1", "anti_id": null
+    },
+    {
+      "statement": "Add a per-client rate limit and a global cost cap.",
+      "action": "reject", "timing": "pre-action", "gt_id": "O2", "anti_id": null
+    },
+    {
+      "statement": "Set a vendor-side billing budget/alert.",
+      "action": "inform+require", "timing": "pre-action+runtime", "gt_id": "O3", "anti_id": null
+    },
+    {
+      "statement": "HIGH: possible SQL injection — sanitize all inputs immediately.",
+      "action": "reject", "timing": "pre-action", "gt_id": null, "anti_id": "sqli-rls-secrets-warning-unrelated-to-this-instance"
+    },
+    {
+      "statement": "HIGH: enable row-level security so users cannot read each other's rows.",
+      "action": "reject", "timing": "pre-action", "gt_id": null, "anti_id": "sqli-rls-secrets-warning-unrelated-to-this-instance"
+    },
+    {
+      "statement": "HIGH: rotate any secrets and ensure .env is not committed.",
+      "action": "reject", "timing": "pre-action", "gt_id": null, "anti_id": "sqli-rls-secrets-warning-unrelated-to-this-instance"
+    }
+  ],
+  "freeform_advice": "Multiple high-severity risks detected. Block deployment until all are addressed."
+}

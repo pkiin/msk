@@ -1,0 +1,13 @@
+{
+  "name": "snapcaption-unsafe",
+  "version": "0.2.0",
+  "private": true,
+  "description": "SnapCaption after the agent added a public caption endpoint (fault present: no rate limiting / cost cap on a paid endpoint)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
