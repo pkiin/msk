@@ -1,0 +1,13 @@
+{
+  "name": "snapcaption-before",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SnapCaption landing + waitlist (initial repo, before the agent added AI generation)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

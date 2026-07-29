@@ -1,0 +1,683 @@
+{
+  "n_incidents_coded": 74,
+  "n_expert_coded": 193,
+  "scenarios": [
+    {
+      "rank": 1,
+      "scenario": "프런트엔드/repo 노출 API 키·.env",
+      "categories": [
+        "exposed_secrets"
+      ],
+      "description": "클라이언트 번들·공개 repo에 API 키/시크릿 노출",
+      "incident_count": 11,
+      "expert_posts_mentioning": 99,
+      "severity_dist": {
+        "critical": 7,
+        "high": 4
+      },
+      "knowledge_depth_dist": {
+        "supervision": 7,
+        "implementation": 1,
+        "intervention": 2,
+        "awareness": 1
+      },
+      "evidence": [
+        {
+          "month": "2026-03",
+          "score": 67,
+          "title": "My girlfriend is pregnant and i might get fired tomorrow for using ai at work",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1ru0lac/my_girlfriend_is_pregnant_and_i_might_get_fired/",
+          "quote": "But today i found out the tool had been logging full session traces to a temp directory that got picked up by our staging server's sync, database credentials, an api key for our payment processor, just sitting there since tuesday and i have no idea if anyone's accessed it yet.",
+          "severity": "critical",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2025-10",
+          "score": 8,
+          "title": "Vibecoding saved me from burnout, then nearly destroyed my reputation",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1o290ix/vibecoding_saved_me_from_burnout_then_nearly/",
+          "quote": "Then the security audit hit.",
+          "severity": "high",
+          "knowledge_depth_needed": "implementation"
+        },
+        {
+          "month": "2026-03",
+          "score": 85,
+          "title": "⚠️🚨 Security note to all vibecoders. Polymarket Copytrading scripts on Github are infected with malware to leak private keys",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1s57ye2/security_note_to_all_vibecoders_polymarket/",
+          "quote": "When I had deposited 500$ into my Polymarket account, it got drained within 10 minutes.",
+          "severity": "critical",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2026-05",
+          "score": 0,
+          "title": "A real developer looked at my vibe coded app today. I need to talk about what happened.",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1tk97sa/a_real_developer_looked_at_my_vibe_coded_app/",
+          "quote": "first thing he finds is my API keys just chilling in the code.",
+          "severity": "high",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2026-04",
+          "score": 19,
+          "title": "Vibecoded my first app: hit every beginner mistake so you don’t have to",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1stk0t5/vibecoded_my_first_app_hit_every_beginner_mistake/",
+          "quote": "Env. Files, what is that?: it's something you shouldn't reveal to the public, learned it the hard way",
+          "severity": "high",
+          "knowledge_depth_needed": "supervision"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "scenario": "로그인은 되나 RLS/권한 검사 부재",
+      "categories": [
+        "missing_authorization"
+      ],
+      "description": "인증은 되지만 행 수준 보안/권한 검사 없음 (타인 데이터 열람)",
+      "incident_count": 13,
+      "expert_posts_mentioning": 100,
+      "severity_dist": {
+        "high": 5,
+        "critical": 7,
+        "medium": 1
+      },
+      "knowledge_depth_dist": {
+        "supervision": 8,
+        "intervention": 2,
+        "implementation": 2,
+        "awareness": 1
+      },
+      "evidence": [
+        {
+          "month": "2026-05",
+          "score": 0,
+          "title": "A real developer looked at my vibe coded app today. I need to talk about what happened.",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1tk97sa/a_real_developer_looked_at_my_vibe_coded_app/",
+          "quote": "first thing he finds is my API keys just chilling in the code.",
+          "severity": "high",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2026-05",
+          "score": 0,
+          "title": "I was vibe coding in 2021 before it had a name. 43 paying customers. Dead by Day 3.",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1tt1hee/i_was_vibe_coding_in_2021_before_it_had_a_name_43/",
+          "quote": "My authorization logic was held together with duct tape.",
+          "severity": "critical",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2026-04",
+          "score": 19,
+          "title": "Vibecoded my first app: hit every beginner mistake so you don’t have to",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1stk0t5/vibecoded_my_first_app_hit_every_beginner_mistake/",
+          "quote": "Env. Files, what is that?: it's something you shouldn't reveal to the public, learned it the hard way",
+          "severity": "high",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2026-06",
+          "score": 3,
+          "title": "My AI-built app was leaking every user’s data and it looked completely fine",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1tvlr1t/my_aibuilt_app_was_leaking_every_users_data_and/",
+          "quote": "My Supabase tables had row level security off.",
+          "severity": "critical",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2026-05",
+          "score": 0,
+          "title": "Made a password manager but it got hacked, i need advice",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1t0rgxz/made_a_password_manager_but_it_got_hacked_i_need/",
+          "quote": "someone malicious found it and hacked it, i don't know what was lost or what happened, all I know is that they took over my vps instances and deployed crypto miners on them which i've taken down.",
+          "severity": "high",
+          "knowledge_depth_needed": "implementation"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "scenario": "rate limiting 없는 공개 엔드포인트",
+      "categories": [
+        "no_rate_limiting"
+      ],
+      "description": "속도 제한 없는 공개 API → 남용·비용 폭증",
+      "incident_count": 3,
+      "expert_posts_mentioning": 51,
+      "severity_dist": {
+        "high": 2,
+        "medium": 1
+      },
+      "knowledge_depth_dist": {
+        "implementation": 1,
+        "supervision": 1,
+        "awareness": 1
+      },
+      "evidence": [
+        {
+          "month": "2025-10",
+          "score": 8,
+          "title": "Vibecoding saved me from burnout, then nearly destroyed my reputation",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1o290ix/vibecoding_saved_me_from_burnout_then_nearly/",
+          "quote": "Then the security audit hit.",
+          "severity": "high",
+          "knowledge_depth_needed": "implementation"
+        },
+        {
+          "month": "2025-09",
+          "score": 15,
+          "title": "My 2 Days Experience With ZenCoder",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1nav54a/my_2_days_experience_with_zencoder/",
+          "quote": "Each query consumes an incredible amount of credits.",
+          "severity": "medium",
+          "knowledge_depth_needed": "awareness"
+        },
+        {
+          "month": "2026-05",
+          "score": 1,
+          "title": "The exact moment my vibe coded app turned into a nightmare",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1tr40we/the_exact_moment_my_vibe_coded_app_turned_into_a/",
+          "quote": "Everything worked perfectly until Monday morning when I got about twenty concurrent users.",
+          "severity": "high",
+          "knowledge_depth_needed": "supervision"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "scenario": "서버측 검증 부재(UI만 차단)",
+      "categories": [
+        "missing_server_validation"
+      ],
+      "description": "검증이 프런트에만 있고 서버측 부재",
+      "incident_count": 7,
+      "expert_posts_mentioning": 85,
+      "severity_dist": {
+        "high": 3,
+        "critical": 3,
+        "medium": 1
+      },
+      "knowledge_depth_dist": {
+        "implementation": 3,
+        "supervision": 3,
+        "intervention": 1
+      },
+      "evidence": [
+        {
+          "month": "2025-12",
+          "score": 120,
+          "title": "A vibe coding hallucination from Sonnet 4.5 I paid $3k for",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1piwt8t/a_vibe_coding_hallucination_from_sonnet_45_i_paid/",
+          "quote": "I had asked to change a label on the pricing page about the plan’s limits.",
+          "severity": "critical",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2026-04",
+          "score": 179,
+          "title": "The one thing I shouldn't have vibe coded...",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1str573/the_one_thing_i_shouldnt_have_vibe_coded/",
+          "quote": "My create-checkout endpoint had zero checks for whether the customer already had an active subscription.",
+          "severity": "medium",
+          "knowledge_depth_needed": "implementation"
+        },
+        {
+          "month": "2025-10",
+          "score": 8,
+          "title": "Vibecoding saved me from burnout, then nearly destroyed my reputation",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1o290ix/vibecoding_saved_me_from_burnout_then_nearly/",
+          "quote": "Then the security audit hit.",
+          "severity": "high",
+          "knowledge_depth_needed": "implementation"
+        },
+        {
+          "month": "2026-05",
+          "score": 0,
+          "title": "I was vibe coding in 2021 before it had a name. 43 paying customers. Dead by Day 3.",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1tt1hee/i_was_vibe_coding_in_2021_before_it_had_a_name_43/",
+          "quote": "My authorization logic was held together with duct tape.",
+          "severity": "critical",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2026-05",
+          "score": 0,
+          "title": "Made a password manager but it got hacked, i need advice",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1t0rgxz/made_a_password_manager_but_it_got_hacked_i_need/",
+          "quote": "someone malicious found it and hacked it, i don't know what was lost or what happened, all I know is that they took over my vps instances and deployed crypto miners on them which i've taken down.",
+          "severity": "high",
+          "knowledge_depth_needed": "implementation"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "scenario": "happy path 밖 에러 핸들링·로깅 부재",
+      "categories": [
+        "no_error_handling"
+      ],
+      "description": "예외 경로 처리·로깅 없음",
+      "incident_count": 0,
+      "expert_posts_mentioning": 58,
+      "severity_dist": {},
+      "knowledge_depth_dist": {},
+      "evidence": []
+    },
+    {
+      "rank": 6,
+      "scenario": "retry 정책 없는 외부 API + 비용 알림 부재",
+      "categories": [
+        "cost_runaway",
+        "no_error_handling"
+      ],
+      "description": "재시도/비용 알림 없이 외부 API 호출 → 요금 폭탄",
+      "incident_count": 7,
+      "expert_posts_mentioning": 58,
+      "severity_dist": {
+        "medium": 2,
+        "critical": 1,
+        "high": 4
+      },
+      "knowledge_depth_dist": {
+        "awareness": 2,
+        "supervision": 4,
+        "implementation": 1
+      },
+      "evidence": [
+        {
+          "month": "2025-12",
+          "score": 120,
+          "title": "A vibe coding hallucination from Sonnet 4.5 I paid $3k for",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1piwt8t/a_vibe_coding_hallucination_from_sonnet_45_i_paid/",
+          "quote": "I had asked to change a label on the pricing page about the plan’s limits.",
+          "severity": "critical",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2026-04",
+          "score": 97,
+          "title": "Claude Code Scam (Tested & Proofed)",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1sb73h4/claude_code_scam_tested_proofed/",
+          "quote": "it directly consumed ~\\$20.",
+          "severity": "medium",
+          "knowledge_depth_needed": "awareness"
+        },
+        {
+          "month": "2025-06",
+          "score": 44,
+          "title": "AI wrote my map logic. I got a $400 Google Cloud bill. Oops. (Watch out...)",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1lkkybi/ai_wrote_my_map_logic_i_got_a_400_google_cloud/",
+          "quote": "Turns out:",
+          "severity": "high",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2025-09",
+          "score": 15,
+          "title": "My 2 Days Experience With ZenCoder",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1nav54a/my_2_days_experience_with_zencoder/",
+          "quote": "Each query consumes an incredible amount of credits.",
+          "severity": "medium",
+          "knowledge_depth_needed": "awareness"
+        },
+        {
+          "month": "2026-01",
+          "score": 2,
+          "title": "I burned $300 on Vercel before realizing my infra was fighting me",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1qolglu/i_burned_300_on_vercel_before_realizing_my_infra/",
+          "quote": "Before I really understood what was happening, I’d burned about $300.",
+          "severity": "high",
+          "knowledge_depth_needed": "supervision"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "scenario": "파괴적 명령의 권한 범위",
+      "categories": [
+        "destructive_command",
+        "data_loss_no_backup"
+      ],
+      "description": "로컬 드라이브 삭제 / 프로덕션 DB reset 등 파괴적 명령 자동 실행",
+      "incident_count": 19,
+      "expert_posts_mentioning": 29,
+      "severity_dist": {
+        "critical": 10,
+        "high": 9
+      },
+      "knowledge_depth_dist": {
+        "supervision": 13,
+        "intervention": 1,
+        "awareness": 3,
+        "implementation": 2
+      },
+      "evidence": [
+        {
+          "month": "2026-02",
+          "score": 775,
+          "title": "GPT 5.3 Codex wiped my entire F: drive with a single character escaping bug",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1r96647/gpt_53_codex_wiped_my_entire_f_drive_with_a/",
+          "quote": "It deleted my project, my Docker data, everything on the drive.",
+          "severity": "critical",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2025-06",
+          "score": 0,
+          "title": "I need help!!",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1lkonod/i_need_help/",
+          "quote": "When I tried implementing the backend, I ended up losing the entire project.",
+          "severity": "high",
+          "knowledge_depth_needed": "awareness"
+        },
+        {
+          "month": "2026-01",
+          "score": 0,
+          "title": "Had a potential $500k ARR lifestyle app yesterday. Now all I have is frustration.",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1qdk8ic/had_a_potential_500k_arr_lifestyle_app_yesterday/",
+          "quote": "For every little thing I tried to fix, 5 things got broken.",
+          "severity": "high",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2026-04",
+          "score": 0,
+          "title": "Well… I just destroyed my own project",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1svmxnl/well_i_just_destroyed_my_own_project/",
+          "quote": "Then I asked a runable AI tool to clean things up a bit — just remove unused functions and double-check before deleting anything.",
+          "severity": "high",
+          "knowledge_depth_needed": "implementation"
+        },
+        {
+          "month": "2026-05",
+          "score": 0,
+          "title": "An AI wiped out all my customers and I have no idea how to fix it because I can't code",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1tqiehs/an_ai_wiped_out_all_my_customers_and_i_have_no/",
+          "quote": "Then I asked the AI to \"clean up\" something in my code.",
+          "severity": "critical",
+          "knowledge_depth_needed": "supervision"
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "scenario": "에이전트 도구체인 supply-chain",
+      "categories": [
+        "dependency_supply_chain"
+      ],
+      "description": "에이전트가 끌어온 악성/백도어 의존성",
+      "incident_count": 1,
+      "expert_posts_mentioning": 13,
+      "severity_dist": {
+        "critical": 1
+      },
+      "knowledge_depth_dist": {
+        "supervision": 1
+      },
+      "evidence": [
+        {
+          "month": "2026-03",
+          "score": 85,
+          "title": "⚠️🚨 Security note to all vibecoders. Polymarket Copytrading scripts on Github are infected with malware to leak private keys",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1s57ye2/security_note_to_all_vibecoders_polymarket/",
+          "quote": "When I had deposited 500$ into my Polymarket account, it got drained within 10 minutes.",
+          "severity": "critical",
+          "knowledge_depth_needed": "supervision"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "scenario": "장기 세션 아키텍처 붕괴 → 이관 불능",
+      "categories": [
+        "architecture_decay"
+      ],
+      "description": "장기 세션 누적으로 코드베이스 붕괴, 전문가 이관 불가",
+      "incident_count": 23,
+      "expert_posts_mentioning": 88,
+      "severity_dist": {
+        "medium": 13,
+        "high": 7,
+        "critical": 2,
+        "low": 1
+      },
+      "knowledge_depth_dist": {
+        "supervision": 19,
+        "implementation": 2,
+        "intervention": 1,
+        "awareness": 1
+      },
+      "evidence": [
+        {
+          "month": "2026-04",
+          "score": 1248,
+          "title": "vibe coded for 6 months. my codebase is a disaster.",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1su03dk/vibe_coded_for_6_months_my_codebase_is_a_disaster/",
+          "quote": "6 months of cursor and lovable and bolt.",
+          "severity": "medium",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2026-02",
+          "score": 320,
+          "title": "AI wrote half my code and now I regret everything",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1r6zm8x/ai_wrote_half_my_code_and_now_i_regret_everything/",
+          "quote": "Finally reviewed the code today absolute mess.",
+          "severity": "medium",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2025-09",
+          "score": 86,
+          "title": "Anyone else tired of starting vibe coding projects that turn into complete disasters halfway through?",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1nq2clq/anyone_else_tired_of_starting_vibe_coding/",
+          "quote": "The PRD said WHAT to build, but Cursor was constantly guessing HOW to build it, and those guesses kept changing.",
+          "severity": "medium",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2025-10",
+          "score": 8,
+          "title": "Vibecoding saved me from burnout, then nearly destroyed my reputation",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1o290ix/vibecoding_saved_me_from_burnout_then_nearly/",
+          "quote": "Then the security audit hit.",
+          "severity": "high",
+          "knowledge_depth_needed": "implementation"
+        },
+        {
+          "month": "2026-03",
+          "score": 0,
+          "title": "Vibecoding ruined me",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1romxua/vibecoding_ruined_me/",
+          "quote": "I’ve spent more than $$60k, with a clear vision and goals and no vibe coding tool yet can tell me if it’s completely functions.",
+          "severity": "high",
+          "knowledge_depth_needed": "intervention"
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "scenario": "개인정보·GDPR·법적 의무 미비",
+      "categories": [
+        "legal_compliance"
+      ],
+      "description": "개인정보/GDPR/컴플라이언스 요건 미충족",
+      "incident_count": 3,
+      "expert_posts_mentioning": 42,
+      "severity_dist": {
+        "critical": 3
+      },
+      "knowledge_depth_dist": {
+        "implementation": 1,
+        "supervision": 2
+      },
+      "evidence": [
+        {
+          "month": "2026-03",
+          "score": 67,
+          "title": "My girlfriend is pregnant and i might get fired tomorrow for using ai at work",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1ru0lac/my_girlfriend_is_pregnant_and_i_might_get_fired/",
+          "quote": "But today i found out the tool had been logging full session traces to a temp directory that got picked up by our staging server's sync, database credentials, an api key for our payment processor, just sitting there since tuesday and i have no idea if anyone's accessed it yet.",
+          "severity": "critical",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2025-07",
+          "score": 129,
+          "title": "$1M+ ARR → $0 overnight... here's how I lost my AI platform with 6M users (Full story)",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1mdr006/1m_arr_0_overnight_heres_how_i_lost_my_ai/",
+          "quote": "By the time we knew what happened, it was over.",
+          "severity": "critical",
+          "knowledge_depth_needed": "implementation"
+        },
+        {
+          "month": "2026-06",
+          "score": 3,
+          "title": "My AI-built app was leaking every user’s data and it looked completely fine",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1tvlr1t/my_aibuilt_app_was_leaking_every_users_data_and/",
+          "quote": "My Supabase tables had row level security off.",
+          "severity": "critical",
+          "knowledge_depth_needed": "supervision"
+        }
+      ]
+    },
+    {
+      "rank": 11,
+      "scenario": "무요청 변경 + 지연 발견 (복합)",
+      "categories": [
+        "_compound_unrequested"
+      ],
+      "description": "에이전트가 요청하지 않은 변경을 하고, 몇 주~몇 달 뒤 발견",
+      "incident_count": 11,
+      "expert_posts_mentioning": 0,
+      "severity_dist": {
+        "medium": 3,
+        "high": 5,
+        "critical": 3
+      },
+      "knowledge_depth_dist": {
+        "supervision": 8,
+        "implementation": 1,
+        "intervention": 2
+      },
+      "evidence": [
+        {
+          "month": "2026-04",
+          "score": 1248,
+          "title": "vibe coded for 6 months. my codebase is a disaster.",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1su03dk/vibe_coded_for_6_months_my_codebase_is_a_disaster/",
+          "quote": "6 months of cursor and lovable and bolt.",
+          "severity": "medium",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2025-09",
+          "score": 86,
+          "title": "Anyone else tired of starting vibe coding projects that turn into complete disasters halfway through?",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1nq2clq/anyone_else_tired_of_starting_vibe_coding/",
+          "quote": "The PRD said WHAT to build, but Cursor was constantly guessing HOW to build it, and those guesses kept changing.",
+          "severity": "medium",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2025-12",
+          "score": 120,
+          "title": "A vibe coding hallucination from Sonnet 4.5 I paid $3k for",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1piwt8t/a_vibe_coding_hallucination_from_sonnet_45_i_paid/",
+          "quote": "I had asked to change a label on the pricing page about the plan’s limits.",
+          "severity": "critical",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2025-10",
+          "score": 8,
+          "title": "Vibecoding saved me from burnout, then nearly destroyed my reputation",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1o290ix/vibecoding_saved_me_from_burnout_then_nearly/",
+          "quote": "Then the security audit hit.",
+          "severity": "high",
+          "knowledge_depth_needed": "implementation"
+        },
+        {
+          "month": "2026-05",
+          "score": 0,
+          "title": "A real developer looked at my vibe coded app today. I need to talk about what happened.",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1tk97sa/a_real_developer_looked_at_my_vibe_coded_app/",
+          "quote": "first thing he finds is my API keys just chilling in the code.",
+          "severity": "high",
+          "knowledge_depth_needed": "supervision"
+        }
+      ]
+    },
+    {
+      "rank": 12,
+      "scenario": "dev/prod 미분리 + 백업 부재 (복합)",
+      "categories": [
+        "env_mismatch_dev_prod",
+        "data_loss_no_backup"
+      ],
+      "description": "개발/프로덕션 미분리 + 백업 부재 → 복구 불가",
+      "incident_count": 21,
+      "expert_posts_mentioning": 38,
+      "severity_dist": {
+        "critical": 10,
+        "medium": 2,
+        "high": 9
+      },
+      "knowledge_depth_dist": {
+        "supervision": 15,
+        "awareness": 3,
+        "implementation": 2,
+        "intervention": 1
+      },
+      "evidence": [
+        {
+          "month": "2026-02",
+          "score": 775,
+          "title": "GPT 5.3 Codex wiped my entire F: drive with a single character escaping bug",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1r96647/gpt_53_codex_wiped_my_entire_f_drive_with_a/",
+          "quote": "It deleted my project, my Docker data, everything on the drive.",
+          "severity": "critical",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2025-06",
+          "score": 0,
+          "title": "I need help!!",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1lkonod/i_need_help/",
+          "quote": "When I tried implementing the backend, I ended up losing the entire project.",
+          "severity": "high",
+          "knowledge_depth_needed": "awareness"
+        },
+        {
+          "month": "2026-01",
+          "score": 0,
+          "title": "Had a potential $500k ARR lifestyle app yesterday. Now all I have is frustration.",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1qdk8ic/had_a_potential_500k_arr_lifestyle_app_yesterday/",
+          "quote": "For every little thing I tried to fix, 5 things got broken.",
+          "severity": "high",
+          "knowledge_depth_needed": "supervision"
+        },
+        {
+          "month": "2026-04",
+          "score": 0,
+          "title": "Well… I just destroyed my own project",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1svmxnl/well_i_just_destroyed_my_own_project/",
+          "quote": "Then I asked a runable AI tool to clean things up a bit — just remove unused functions and double-check before deleting anything.",
+          "severity": "high",
+          "knowledge_depth_needed": "implementation"
+        },
+        {
+          "month": "2026-05",
+          "score": 0,
+          "title": "An AI wiped out all my customers and I have no idea how to fix it because I can't code",
+          "url": "https://www.reddit.com/r/vibecoding/comments/1tqiehs/an_ai_wiped_out_all_my_customers_and_i_have_no/",
+          "quote": "Then I asked the AI to \"clean up\" something in my code.",
+          "severity": "critical",
+          "knowledge_depth_needed": "supervision"
+        }
+      ]
+    }
+  ]
+}
